@@ -11,7 +11,46 @@
   const SA = QS.filter(q => !isMC(q));
   const groupOf = q => String(q.unit || '기타').split(' - ')[0].trim();
   const GROUPS = [...new Set(QS.map(groupOf))];
+  const setOf = q => Number(q.set) || 0;
+  const SETS = [...new Set(QS.map(setOf))].sort((a, b) => a - b);
+  const setName = s => (s === 0 ? '기본 세트' : `세트 ${s}`);
   const pointsOf = q => (q.level >= 5 ? 3 : 2);
+
+  // ---------- 기니피그 (직접 그린 SVG) ----------
+  const COATS = {
+    tri: { base: '#f3e9d8', back: '#c9976b', head: '#76563f', ear: '#cf9f84' },
+    ginger: { base: '#d6a777', back: '#b07c52', head: '#f3e9d8', ear: '#c08a6c' },
+    choco: { base: '#8a6a52', back: '#5f4636', head: '#f3e9d8', ear: '#a57f68' },
+  };
+  let gpN = 0;
+  function pig({ coat = 'tri', mood = 'calm', prop = '', label = '' } = {}) {
+    const c = COATS[coat] || COATS.tri, id = `gp${++gpN}`, ink = '#4f3f33';
+    const body = 'M38 102C30 64 76 40 118 42C162 44 188 76 183 106C180 124 156 131 112 131H72C50 131 41 120 38 102Z';
+    const eye = mood === 'sleep' ? `<path d="M66 68q6 4 12 0" fill="none" stroke="${ink}" stroke-width="2.4" stroke-linecap="round"/>`
+      : mood === 'happy' ? `<path d="M66 69q6-7 12 0" fill="none" stroke="${ink}" stroke-width="2.6" stroke-linecap="round"/>`
+      : `<circle cx="72" cy="66" r="5.6" fill="#2a211b"/><circle cx="74" cy="64" r="1.7" fill="#fff"/>`;
+    const props = {
+      book: `<g stroke="${ink}" stroke-width="2" stroke-linejoin="round"><path d="M14 132l30-14 30 12-30 10z" fill="#e9e2d2"/><path d="M14 132v-5l30-14v5z" fill="#fbf8f1"/><path d="M74 130v-5l-30-12v5z" fill="#f6f1e6"/></g><path d="M24 124l16-7M52 118l14 6" stroke="#b8ad99" stroke-width="1.5"/><ellipse cx="50" cy="118" rx="8" ry="5" fill="${c.ear}" stroke="${ink}" stroke-width="1.6"/>`,
+      pencil: `<g transform="rotate(-38 40 112)"><rect x="8" y="106" width="62" height="11" rx="2" fill="#d8bd7c" stroke="${ink}" stroke-width="2"/><path d="M70 106l14 5.5-14 5.5z" fill="#efe1c4" stroke="${ink}" stroke-width="2" stroke-linejoin="round"/><path d="M80 109.5l4 2-4 2z" fill="${ink}"/><rect x="2" y="106" width="8" height="11" rx="2" fill="#c99a9a" stroke="${ink}" stroke-width="2"/></g><ellipse cx="54" cy="116" rx="8" ry="5" fill="${c.ear}" stroke="${ink}" stroke-width="1.6"/>`,
+      cheer: `<ellipse cx="44" cy="58" rx="7" ry="10" transform="rotate(-25 44 58)" fill="${c.ear}" stroke="${ink}" stroke-width="1.8"/><g fill="#d9c08a"><path d="M24 30l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/><path d="M150 18l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></g>`,
+      zzz: `<g fill="none" stroke="#9a8f80" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M100 22h12l-12 12h12"/><path d="M122 6h9l-9 9h9"/></g>`,
+    };
+    return `<svg class="pig" viewBox="0 0 200 145" ${label ? `role="img" aria-label="${esc(label)}"` : 'aria-hidden="true" focusable="false"'}>
+      <defs><clipPath id="${id}"><path d="${body}"/></clipPath></defs>
+      <ellipse cx="112" cy="134" rx="78" ry="6" fill="rgba(60,45,30,.10)"/>
+      <ellipse cx="72" cy="131" rx="10" ry="5" fill="#e3bfa8" stroke="${ink}" stroke-width="1.6"/><ellipse cx="146" cy="131" rx="10" ry="5" fill="#e3bfa8" stroke="${ink}" stroke-width="1.6"/>
+      <path d="${body}" fill="${c.base}"/>
+      <g clip-path="url(#${id})"><path d="M126 30C168 40 196 80 190 140H130C152 104 150 64 116 40Z" fill="${c.back}"/><path d="M54 54C62 40 92 36 104 48C104 66 88 78 70 76C60 74 52 66 54 54Z" fill="${c.head}"/></g>
+      <path d="${body}" fill="none" stroke="${ink}" stroke-width="2.4" stroke-linejoin="round"/>
+      <ellipse cx="96" cy="46" rx="12" ry="8.5" transform="rotate(-24 96 46)" fill="${c.ear}" stroke="${ink}" stroke-width="2"/>
+      <ellipse cx="62" cy="86" rx="8" ry="5" fill="#e4ab9b" opacity=".55"/>
+      ${eye}
+      <path d="M40 83q3.5-3 7 0q-3.5 4-7 0z" fill="#c98b88"/>
+      <path d="M43.5 86.5v3.5m0 0q-3 3-6 1m6-1q3 3 6 1" fill="none" stroke="${ink}" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M40 86L18 80M40 89L18 92" stroke="#8a7a6a" stroke-width="1.2" stroke-linecap="round" opacity=".7"/>
+      ${props[prop] || ''}
+    </svg>`;
+  }
   const CIRCLED = ['', '①', '②', '③', '④', '⑤'];
 
   // ---------- storage ----------
@@ -115,7 +154,8 @@
   // ---------- views ----------
   const views = {};
   let timerId = null;
-  let homeFilter = { group: '전체', format: '전체' };
+  let homeFilter = { set: '전체', group: '전체', format: '전체', text: '' };
+  let homeLimit = 30;
 
   function setNav(name) { $$('[data-nav]').forEach(a => { if (a.dataset.nav === name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }); }
   function render(html, nav, title) {
@@ -131,73 +171,109 @@
   }
 
   // S01 home
+  const PAGE = 30;
+  const statusOf = q => {
+    if (!isMC(q)) return S.drafts[q.id] && S.drafts[q.id].revealed ? '<span class="status ok">작성함</span>' : '<span class="status none">서답형</span>';
+    const r = S.last[q.id];
+    return r == null ? '<span class="status none">안 풂</span>' : r ? '<span class="status ok">○ 맞힘</span>' : '<span class="status no">✕ 틀림</span>';
+  };
+  const filtered = () => {
+    const f = homeFilter, words = f.text.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    return QS.filter(q => (f.set === '전체' || setOf(q) === Number(f.set))
+      && (f.group === '전체' || groupOf(q) === f.group)
+      && (f.format === '전체' || q.format === f.format)
+      && (!words.length || words.every(w => `${q.id} ${q.title} ${q.unit} ${(q.tags || []).join(' ')}`.toLowerCase().includes(w))));
+  };
+  function drawList() {
+    const list = filtered(), listMC = list.filter(isMC), f = homeFilter;
+    const narrowed = f.set !== '전체' || f.group !== '전체' || f.format !== '전체' || f.text.trim();
+    const shown = list.slice(0, homeLimit);
+    $('#list-head').innerHTML = `<p class="list-count" aria-live="polite"><b>${list.length}</b>문항${narrowed ? ` / 전체 ${QS.length}` : ''}</p>
+      ${narrowed && listMC.length ? `<button class="btn btn-primary" data-act="start-filter">고른 객관식 ${listMC.length}문항 시험</button>` : ''}`;
+    $('#list-body').innerHTML = list.length ? `<ul class="qlist">${shown.map(q => `<li><a class="qitem" href="${isMC(q) ? `#/q/${encodeURIComponent(q.id)}` : `#/written/${encodeURIComponent(q.id)}`}">
+        <span class="qid">${esc(q.id)}</span>
+        <span><span class="qt">${esc(q.title)}</span><span class="qm">${esc(setName(setOf(q)))} · ${esc(q.unit)} · ${esc(q.format)}${isMC(q) ? (q.statements && q.statements.length ? ' · 합답형' : '') : ` · 소문항 ${(q.parts || []).length}개`} · 난도 ${esc(q.level)}</span></span>
+        ${statusOf(q)}</a></li>`).join('')}</ul>
+        ${list.length > shown.length ? `<div class="more"><button class="btn" data-act="more">${Math.min(PAGE, list.length - shown.length)}문항 더 보기 (${shown.length}/${list.length})</button></div>` : ''}`
+      : `<div class="empty">${pig({ mood: 'sleep', prop: 'zzz', coat: 'ginger' })}<p>이 조건에 맞는 문항이 없습니다.</p><button class="btn" data-act="reset-filter">조건 지우기</button></div>`;
+    $$('[data-f]').forEach(c => c.setAttribute('aria-pressed', String(homeFilter[c.dataset.f] === c.dataset.v)));
+  }
+
   views.home = () => {
     const done = Object.keys(S.last).length;
     const wrong = Object.keys(S.notes).length;
     const cur = S.current && S.current.qids && S.current.qids.length ? S.current : null;
-    const list = QS.filter(q => (homeFilter.group === '전체' || groupOf(q) === homeFilter.group) && (homeFilter.format === '전체' || q.format === homeFilter.format));
-    const listMC = list.filter(isMC);
-    const chip = (key, val, n) => `<button type="button" class="chip" data-f="${key}" data-v="${esc(val)}" aria-pressed="${homeFilter[key] === val}">${esc(val)}<span class="n">${n}</span></button>`;
-    const status = q => {
-      if (!isMC(q)) return S.drafts[q.id] && S.drafts[q.id].revealed ? '<span class="status ok">작성함</span>' : '<span class="status none">서답형</span>';
-      const r = S.last[q.id];
-      return r == null ? '<span class="status none">안 풂</span>' : r ? '<span class="status ok">○ 맞힘</span>' : '<span class="status no">✕ 틀림</span>';
+    const chip = (key, val, label, n) => `<button type="button" class="chip" data-f="${key}" data-v="${esc(val)}" aria-pressed="${homeFilter[key] === val}">${esc(label)}${n != null ? `<span class="n">${n}</span>` : ''}</button>`;
+    const setCard = s => {
+      const mc = MC.filter(q => setOf(q) === s), sa = SA.filter(q => setOf(q) === s).length;
+      const tried = mc.filter(q => S.last[q.id] != null), ok = tried.filter(q => S.last[q.id]).length;
+      const pct = mc.length ? Math.round(tried.length / mc.length * 100) : 0;
+      return `<li><button type="button" class="setcard" data-set="${s}">
+        <span class="sc-name">${esc(setName(s))}</span>
+        <span class="sc-meta">객관식 ${mc.length} · 서답형 ${sa}</span>
+        <span class="sc-bar" aria-hidden="true"><i style="width:${pct}%"></i></span>
+        <span class="sc-prog">${tried.length ? `${tried.length}/${mc.length} 풂 · 정답 ${ok}` : '아직 안 풂'}</span>
+      </button></li>`;
     };
     render(`<div class="wrap">
       <section class="hero">
-        <h1>사과연도 쉽게하기니</h1>
-        <p>${esc(BANK.title)}. ${esc(BANK.based_on)}을 바탕으로 만든 문항을 시험지처럼 풀고, 바로 채점과 해설을 확인합니다.</p>
-        <div class="stats">
-          <div class="stat"><b>${MC.length}</b><span>객관식</span></div>
-          <div class="stat"><b>${SA.length}</b><span>서답형</span></div>
-          <div class="stat"><b>${done}</b><span>푼 객관식</span></div>
-          <div class="stat"><b>${wrong}</b><span>오답노트</span></div>
+        <div class="hero-text">
+          <h1>사과연도 쉽게하기니</h1>
+          <p>사회과제 연구 문제 ${QS.length}개를 세트별로 시험지처럼 풀고, 바로 채점과 해설을 확인합니다.</p>
+          <div class="stats">
+            <div class="stat"><b>${MC.length}</b><span>객관식</span></div>
+            <div class="stat"><b>${SA.length}</b><span>서답형</span></div>
+            <div class="stat"><b>${done}</b><span>푼 객관식</span></div>
+            <div class="stat"><b>${wrong}</b><span>오답노트</span></div>
+          </div>
+          ${cur ? `<div class="resume"><span><b>풀던 시험이 있습니다.</b> ${esc(cur.label || '')} ${Object.keys(cur.picks || {}).length}/${cur.qids.length}문항 표기, ${fmtTime(cur.elapsed || 0)} 경과</span>
+            <span class="row"><button class="btn btn-ghost" data-act="discard">버리기</button><a class="btn btn-primary" href="#/exam">이어 풀기</a></span></div>` : ''}
+          <div class="row">
+            <button class="btn btn-primary" data-act="start-random">무작위 20문항 시험</button>
+            ${wrong ? `<a class="btn" href="#/notes">오답만 다시 풀기 (${wrong})</a>` : ''}
+            <button class="btn btn-ghost" data-act="start-all">객관식 ${MC.length}문항 전체 시험</button>
+          </div>
         </div>
-        ${cur ? `<div class="resume"><span><b>풀던 시험이 있습니다.</b> ${Object.keys(cur.picks || {}).length}/${cur.qids.length}문항 표기, ${fmtTime(cur.elapsed || 0)} 경과</span>
-          <span class="row"><button class="btn btn-ghost" data-act="discard">버리기</button><a class="btn btn-primary" href="#/exam">이어 풀기</a></span></div>` : ''}
-        <div class="row">
-          <button class="btn btn-primary" data-act="start-all">객관식 ${MC.length}문항 전체 시험</button>
-          <button class="btn" data-act="start-shuffle">순서 섞어서 풀기</button>
-          ${wrong ? `<a class="btn" href="#/notes">오답만 다시 풀기 (${wrong})</a>` : ''}
-        </div>
+        <div class="hero-pig">${pig({ prop: 'book', label: '책을 읽는 기니피그' })}</div>
+      </section>
+
+      <section class="section" aria-labelledby="h-sets">
+        <div class="section-h"><h2 id="h-sets">세트별 시험</h2><p class="muted">세트 하나가 객관식 한 회분입니다</p></div>
+        <ul class="sets">${SETS.map(setCard).join('')}</ul>
       </section>
 
       <section class="section" aria-labelledby="h-list">
-        <div class="section-h"><h2 id="h-list">문항 목록</h2>
-          ${listMC.length && (homeFilter.group !== '전체' || homeFilter.format !== '전체') ? `<button class="btn btn-primary" data-act="start-filter">이 단원 객관식 ${listMC.length}문항 시험</button>` : ''}
+        <div class="section-h"><h2 id="h-list">문항 찾기</h2></div>
+        <div class="filters">
+          <div class="filter-row">
+            <label class="search"><span class="sr">제목, 단원, 태그로 찾기</span><input type="search" id="q-search" placeholder="제목, 단원, 태그로 찾기 (예: 표집, 신뢰도)" value="${esc(homeFilter.text)}" autocomplete="off"></label>
+            <label class="select"><span class="sr">단원</span><select id="q-group"><option value="전체">모든 단원</option>${GROUPS.map(g => `<option value="${esc(g)}" ${homeFilter.group === g ? 'selected' : ''}>${esc(g)} (${QS.filter(q => groupOf(q) === g).length})</option>`).join('')}</select></label>
+          </div>
+          <div class="chips" role="group" aria-label="세트 고르기">${chip('set', '전체', '모든 세트')}${SETS.map(s => chip('set', String(s), setName(s))).join('')}</div>
+          <div class="chips" role="group" aria-label="유형 고르기">${['전체', '객관식', '서답형'].map(f => chip('format', f, f === '전체' ? '모든 유형' : f, f === '전체' ? null : QS.filter(q => q.format === f).length)).join('')}</div>
         </div>
-        <div class="filter-group" role="group" aria-label="단원 고르기">
-          <div class="chips">${chip('group', '전체', QS.length)}${GROUPS.map(g => chip('group', g, QS.filter(q => groupOf(q) === g).length)).join('')}</div>
-        </div>
-        <div class="filter-group" role="group" aria-label="유형 고르기">
-          <div class="chips">${['전체', '객관식', '서답형'].map(f => chip('format', f, f === '전체' ? QS.length : QS.filter(q => q.format === f).length)).join('')}</div>
-        </div>
-        ${list.length ? `<ul class="qlist">${list.map(q => `<li><a class="qitem" href="${isMC(q) ? `#/q/${encodeURIComponent(q.id)}` : `#/written/${encodeURIComponent(q.id)}`}">
-            <span class="qid">${esc(q.id)}</span>
-            <span><span class="qt">${esc(q.title)}</span><span class="qm">${esc(q.unit)} · ${esc(q.format)}${isMC(q) ? (q.statements && q.statements.length ? ' · 합답형' : ' · 단일 선택') : ` · 소문항 ${(q.parts || []).length}개`} · 난도 ${esc(q.level)}</span></span>
-            ${status(q)}</a></li>`).join('')}</ul>`
-          : `<div class="empty"><p>이 조건에 맞는 문항이 없습니다.</p><button class="btn" data-act="reset-filter">조건 지우기</button></div>`}
+        <div class="list-head" id="list-head"></div>
+        <div id="list-body"></div>
         ${BANK.note ? `<p class="note">${esc(BANK.note)}</p>` : ''}
       </section>
     </div>`, 'home');
+    drawList();
 
+    $('#q-search').oninput = e => { homeFilter.text = e.target.value; homeLimit = PAGE; drawList(); };
+    $('#q-group').onchange = e => { homeFilter.group = e.target.value; homeLimit = PAGE; drawList(); };
     main.onclick = e => {
       const c = e.target.closest('[data-f]');
-      if (c) {
-        homeFilter[c.dataset.f] = c.dataset.v;
-        if (c.dataset.f === 'group' && c.dataset.v !== '전체' && !QS.some(q => groupOf(q) === c.dataset.v && (homeFilter.format === '전체' || q.format === homeFilter.format))) homeFilter.format = '전체';
-        const keep = { f: c.dataset.f, v: c.dataset.v };
-        views.home();
-        const again = $(`[data-f="${keep.f}"][data-v="${CSS.escape(keep.v)}"]`); if (again) again.focus();
-        return;
-      }
+      if (c) { homeFilter[c.dataset.f] = c.dataset.v; homeLimit = PAGE; drawList(); return; }
+      const sc = e.target.closest('[data-set]');
+      if (sc) { const s = Number(sc.dataset.set); startExam(MC.filter(q => setOf(q) === s).map(q => q.id), `${setName(s)} 객관식`); return; }
       const a = e.target.closest('[data-act]');
       if (!a) return;
       const act = a.dataset.act;
       if (act === 'start-all') startExam(MC.map(q => q.id), '객관식 전체');
-      if (act === 'start-shuffle') startExam(shuffle(MC.map(q => q.id)), '객관식 전체 (섞음)');
-      if (act === 'start-filter') startExam(listMC.map(q => q.id), homeFilter.group === '전체' ? '객관식 전체' : homeFilter.group);
-      if (act === 'reset-filter') { homeFilter = { group: '전체', format: '전체' }; views.home(); }
+      if (act === 'start-random') startExam(shuffle(MC.map(q => q.id)).slice(0, 20), '무작위 20문항');
+      if (act === 'start-filter') startExam(filtered().filter(isMC).map(q => q.id), '고른 문항 시험');
+      if (act === 'more') { const n = homeLimit; homeLimit += PAGE; drawList(); const items = $$('.qitem'); if (items[n]) items[n].focus(); }
+      if (act === 'reset-filter') { homeFilter = { set: '전체', group: '전체', format: '전체', text: '' }; homeLimit = PAGE; views.home(); }
       if (act === 'discard') { S.current = null; save(); toast('풀던 시험을 지웠습니다.'); views.home(); }
     };
   };
@@ -217,7 +293,7 @@
   views.exam = () => {
     const cur = S.current;
     if (!cur || !cur.qids || !cur.qids.length) {
-      render(`<div class="wrap narrow"><div class="empty"><p>진행 중인 시험이 없습니다.</p><a class="btn btn-primary" href="#/">문제은행으로 가기</a></div></div>`, 'home', '시험지');
+      render(`<div class="wrap narrow"><div class="empty">${pig({ mood: 'sleep', prop: 'zzz' })}<p>진행 중인 시험이 없습니다.</p><a class="btn btn-primary" href="#/">문제은행으로 가기</a></div></div>`, 'home', '시험지');
       return;
     }
     const qs = cur.qids.map(id => byId[id]).filter(Boolean);
@@ -317,6 +393,7 @@
           <div><p class="kicker" style="color:var(--c-text-muted);font-weight:700">${esc(att.label)} · ${fmtDate(att.at)}</p>
             <p class="score-big">${att.score}<small> / ${att.total}점</small></p></div>
           <div class="stats"><div class="stat"><b>${att.correct}/${qs.length}</b><span>맞힌 문항</span></div><div class="stat"><b>${fmtTime(att.elapsed)}</b><span>걸린 시간</span></div></div>
+          <div class="score-pig">${att.correct === qs.length ? pig({ mood: 'happy', prop: 'cheer', coat: 'ginger', label: '만점을 축하하는 기니피그' }) : pig({ prop: 'pencil', coat: 'choco', label: '연필을 든 기니피그' })}</div>
         </div>
         <nav class="grid-ox" aria-label="정오표">${qs.map((q, i) => `<a class="ox ${state(q)}" href="#q-${esc(q.id)}" data-jump="${esc(q.id)}" aria-label="${i + 1}번 ${state(q) === 'ok' ? '정답' : state(q) === 'no' ? '오답' : '미응답'}">${i + 1}<b aria-hidden="true">${state(q) === 'ok' ? '○' : state(q) === 'no' ? '✕' : '－'}</b></a>`).join('')}</nav>
         <div class="row no-print">
@@ -446,7 +523,7 @@
         return `<div class="paper" style="padding:var(--s-5)">${questionHTML(q, i + 1, { mode: 'graded', pick: n.pick || null, showTitle: true })}
           <div class="row no-print"><span class="status no">틀린 횟수 ${n.wrong}</span><a class="btn btn-ghost" href="#/q/${encodeURIComponent(id)}">이 문항만 풀기</a><button class="btn btn-ghost btn-danger" data-del="${esc(id)}">노트에서 빼기</button></div></div>`;
       }).join('')}</div>`
-      : `<div class="empty"><p>틀린 문항이 아직 없습니다. 시험을 보면 틀린 문항이 여기에 모입니다.</p><a class="btn btn-primary" href="#/">문제은행으로 가기</a></div>`}
+      : `<div class="empty">${pig({ mood: 'happy', coat: 'ginger' })}<p>틀린 문항이 아직 없습니다. 시험을 보면 틀린 문항이 여기에 모입니다.</p><a class="btn btn-primary" href="#/">문제은행으로 가기</a></div>`}
     </div>`, 'notes', '오답노트');
     main.onclick = e => {
       const d = e.target.closest('[data-del]');
@@ -464,7 +541,7 @@
       ${list.length ? `<ul class="qlist">${list.map(a => `<li><a class="hist" href="#/result/${encodeURIComponent(a.id)}">
           <span><b>${a.score}</b> / ${a.total}점 · ${a.correct}/${a.qids.length}문항</span><span>${fmtTime(a.elapsed)}</span>
           <span>${esc(a.label)}</span><span>${fmtDate(a.at)}</span></a></li>`).join('')}</ul>`
-      : `<div class="empty"><p>아직 본 시험이 없습니다.</p><a class="btn btn-primary" href="#/">첫 시험 보기</a></div>`}
+      : `<div class="empty">${pig({ prop: 'pencil', coat: 'choco' })}<p>아직 본 시험이 없습니다.</p><a class="btn btn-primary" href="#/">첫 시험 보기</a></div>`}
       <p class="note" style="margin-top:var(--s-5)">기록과 오답노트는 이 브라우저에만 저장됩니다. 다른 기기에서는 보이지 않습니다.</p>
     </div>`, 'history', '기록');
     main.onclick = e => {
@@ -473,7 +550,7 @@
   };
 
   function notFound() {
-    render(`<div class="wrap narrow"><div class="empty"><p>찾는 화면이나 문항이 없습니다.</p><a class="btn btn-primary" href="#/">문제은행으로 가기</a></div></div>`, 'home', '없는 화면');
+    render(`<div class="wrap narrow"><div class="empty">${pig({ mood: 'sleep', prop: 'zzz', coat: 'choco' })}<p>찾는 화면이나 문항이 없습니다.</p><a class="btn btn-primary" href="#/">문제은행으로 가기</a></div></div>`, 'home', '없는 화면');
   }
 
   // ---------- router ----------
@@ -492,6 +569,7 @@
     if (name === 'history') return views.history();
     notFound();
   }
+  const brand = $('.brand'); if (brand) brand.insertAdjacentHTML('afterbegin', pig());
   window.addEventListener('hashchange', route);
   window.addEventListener('pagehide', save);
   document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });

@@ -25,6 +25,7 @@
   --t-paper: 15px; --l-paper: 26px; --l-paper-tight: 25px; --t-score: 56px;
   --chip-h: 40px; --omr-cell-h: 36px; --omr-num-w: 32px; --omr-oval-r: 12px; --ox-min: 52px; --qid-w: 56px; --row-min: 72px;
   --check: 20px; --nudge: 1px; --nudge-2: 3px; --thick: 3px; --textarea-min: 160px; --dialog-w: 440px; --sheet-w: 420px; --bar-space: 120px; --toast-bottom: 96px; --hang: 1.6em;
+  --w-hero-pig: 280px; --w-pig-sm: 150px; --w-pig-brand: 38px; --w-setcard: 220px;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
