@@ -1,0 +1,45 @@
+/* replica/design/tokens.json 에서 옮긴 값. 컴포넌트는 이 변수만 쓴다. */
+:root {
+  --c-bg: #efede8; --c-surface: #ffffff; --c-surface-2: #f7f6f2;
+  --c-border: #d6d2c9; --c-border-strong: #2b2a27; --c-border-input: #857f74;
+  --c-text: #1c1b19; --c-text-muted: #5c5850;
+  --c-accent: #2f4858; --c-on-accent: #ffffff; --c-accent-soft: #e3e8eb;
+  --c-danger: #b0322a; --c-success: #2e6a4c; --c-warning: #8a5a12;
+  --c-scrim: rgba(20, 18, 14, .45);
+
+  --f-sans: "Pretendard Variable", Pretendard, system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif;
+  --f-serif: "Noto Serif KR", Batang, serif;
+
+  --t-xs: 13px; --l-xs: 18px; --t-sm: 14px; --l-sm: 22px; --t-base: 16px; --l-base: 27px;
+  --t-lg: 19px; --l-lg: 28px; --t-xl: 26px; --l-xl: 34px; --t-display: 36px; --l-display: 44px;
+
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px; --s-7: 48px; --s-8: 64px;
+  --r-sm: 4px; --r-md: 8px; --r-lg: 14px; --r-pill: 999px;
+  --line: 1px; --line-2: 2px; --ring: 2px;
+  --sh-paper: 0 1px 2px rgba(40,35,25,.08), 0 6px 24px rgba(40,35,25,.08);
+  --sh-pop: 0 16px 40px rgba(40,35,25,.22);
+  --m-fast: 120ms; --m-base: 200ms; --ease: cubic-bezier(.2,.8,.2,1);
+
+  --w-paper: 1120px; --w-read: 760px; --gap-col: 40px; --w-omr: 288px; --h-header: 56px;
+  --bubble: 30px; --bubble-sm: 24px; --tap: 44px;
+  --t-paper: 15px; --l-paper: 26px; --l-paper-tight: 25px; --t-score: 56px;
+  --chip-h: 40px; --omr-cell-h: 36px; --omr-num-w: 32px; --omr-oval-r: 12px; --ox-min: 52px; --qid-w: 56px; --row-min: 72px;
+  --check: 20px; --nudge: 1px; --nudge-2: 3px; --thick: 3px; --textarea-min: 160px; --dialog-w: 440px; --sheet-w: 420px; --bar-space: 120px; --toast-bottom: 96px; --hang: 1.6em;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --c-bg: #151514; --c-surface: #1f1e1c; --c-surface-2: #262522; --c-border: #3a3834; --c-border-strong: #d9d5cc;
+    --c-border-input: #8f897e; --c-text: #ecebe6; --c-text-muted: #aaa59b; --c-accent: #a9c2d1; --c-on-accent: #151514;
+    --c-accent-soft: #2a3338; --c-danger: #ef8a80; --c-success: #86c7a3; --c-warning: #e0b26a; --c-scrim: rgba(0,0,0,.6);
+    --sh-paper: 0 1px 2px rgba(0,0,0,.4); --sh-pop: 0 16px 40px rgba(0,0,0,.6);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --c-bg: #151514; --c-surface: #1f1e1c; --c-surface-2: #262522; --c-border: #3a3834; --c-border-strong: #d9d5cc;
+  --c-border-input: #8f897e; --c-text: #ecebe6; --c-text-muted: #aaa59b; --c-accent: #a9c2d1; --c-on-accent: #151514;
+  --c-accent-soft: #2a3338; --c-danger: #ef8a80; --c-success: #86c7a3; --c-warning: #e0b26a; --c-scrim: rgba(0,0,0,.6);
+  --sh-paper: 0 1px 2px rgba(0,0,0,.4); --sh-pop: 0 16px 40px rgba(0,0,0,.6);
+  color-scheme: dark;
+}
